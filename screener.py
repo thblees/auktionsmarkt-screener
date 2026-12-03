@@ -589,6 +589,10 @@ def main():
 
     print(f"✓ Fertig: {OUTPUT_FILE}  ({len(html)//1024} KB)\n")
 
+    # Neue Logik (identisch mit dem Auction-Market-Check-Dashboard)
+    import amt_screener
+    amt_screener.run(tickers, dict(sectors), dict(names))
+
 
 if __name__ == "__main__":
     main()

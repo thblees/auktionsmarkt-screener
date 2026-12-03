@@ -31,6 +31,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pip-
 
+      - name: Set up Node.js (für engine.js)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Install dependencies
         run: pip install -r requirements.txt
 
@@ -41,7 +46,7 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "GitHub Actions Bot"
-          git add index.html
+          git add index.html screener.json screener.csv
           # Nur committen wenn sich etwas geändert hat
           git diff --staged --quiet || git commit -m "🔄 Daily screener update $(date -u '+%Y-%m-%d %H:%M UTC')"
           git push
