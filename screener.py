@@ -102,7 +102,15 @@ FALLBACK_UNIVERSE = [
 def get_universe():
     """Versucht S&P 500 von Wikipedia zu laden; nutzt Fallback-Liste bei Fehler."""
     try:
-        tables  = pd.read_html("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", header=0)
+        import requests, io
+        # Wikipedia blockt Abrufe ohne Browser-Kennung (HTTP 403) – daher mit User-Agent
+        resp = requests.get(
+            "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+            headers={"User-Agent": "Mozilla/5.0 (auktionsmarkt-screener; github.com/thblees)"},
+            timeout=30,
+        )
+        resp.raise_for_status()
+        tables  = pd.read_html(io.StringIO(resp.text), header=0)
         df      = tables[0]
         df['Symbol'] = df['Symbol'].str.replace('.', '-', regex=False)
         tickers = df['Symbol'].tolist()
@@ -588,6 +596,10 @@ def main():
         f.write(html)
 
     print(f"✓ Fertig: {OUTPUT_FILE}  ({len(html)//1024} KB)\n")
+
+    # Neue Logik (identisch mit dem Auction-Market-Check-Dashboard)
+    import amt_screener
+    amt_screener.run(tickers, dict(sectors), dict(names))
 
 
 if __name__ == "__main__":
